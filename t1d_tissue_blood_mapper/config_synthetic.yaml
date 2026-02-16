@@ -1,0 +1,87 @@
+data:
+  mln_path: null
+  output_dir: results_synthetic/
+  pbmc_path: data/synthetic/pbmc_anndata.h5ad
+  pln_path: data/synthetic/pln_anndata.h5ad
+  spleen_path: null
+elastic_net:
+  alphas: 50
+  cv_folds: loocv
+  l1_ratio:
+  - 0.1
+  - 0.5
+  - 0.9
+  max_iter: 5000
+  n_jobs: -1
+features:
+  activation_markers:
+  - CD69
+  - CD25
+  - HLA-DR
+  - Ki67
+  cell_types:
+  - CD8 T
+  - CD4 T
+  - Treg
+  - NK
+  - B
+  - Monocyte
+  gene_modules:
+    Module_14:
+    - TXK
+    - IKZF1
+    - CD8A
+    - LEF1
+    - TCF7
+    Module_5:
+    - IL7R
+    - CD247
+    - FYB1
+    - LCK
+    Module_6:
+    - CCL5
+    - STAT4
+    - NKG7
+    - GZMA
+    - GZMB
+    Treg_stability:
+    - FOXP3
+    - IL2RA
+    - IKZF4
+    - CTLA4
+plotting:
+  dpi: 300
+  figsize:
+  - 10
+  - 8
+  format: pdf
+  style: seaborn-v0_8-darkgrid
+qc:
+  max_mt_percent: 20
+  min_cells: 3
+  min_counts: 100
+  min_genes: 50
+  target_sum: 10000
+scarches:
+  batch_size: 128
+  dispersion: gene
+  dropout_rate: 0.1
+  early_stopping: true
+  early_stopping_patience: 15
+  gene_likelihood: nb
+  lr: 0.001
+  max_epochs_query: 50
+  max_epochs_ref: 100
+  n_hidden: 64
+  n_latent: 20
+  n_layers: 2
+targets:
+  composite_weights:
+    activation: 0.4
+    frequency: 0.3
+    gene_modules: 0.3
+  type: composite
+validation:
+  n_bootstrap: 500
+  stratify_by: disease_status
+  test_size: 0.2

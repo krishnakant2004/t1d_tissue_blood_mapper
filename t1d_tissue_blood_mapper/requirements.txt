@@ -1,0 +1,38 @@
+# T1D Tissue-Blood Immune Cell Mapper
+# Python 3.8+
+
+# Core scientific computing
+numpy>=1.20.0
+pandas>=1.3.0
+scipy>=1.7.0
+
+# Single-cell analysis
+scanpy>=1.9.0
+anndata>=0.8.0
+scvi-tools>=1.0.0
+scarches>=0.5.0
+
+# Machine learning
+scikit-learn>=1.0.0
+xgboost>=1.5.0
+lightgbm>=3.3.0
+
+# Visualization
+matplotlib>=3.4.0
+seaborn>=0.11.0
+plotly>=5.0.0
+
+# Interpretability
+shap>=0.40.0
+
+# Utilities
+tqdm>=4.62.0
+pyyaml>=5.4.0
+joblib>=1.0.0
+
+# Statistical analysis
+statsmodels>=0.13.0
+pingouin>=0.5.0
+
+# Optional: TCR analysis
+scirpy>=0.11.0

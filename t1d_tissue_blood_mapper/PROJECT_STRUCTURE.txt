@@ -1,0 +1,43 @@
+T1D TISSUE-BLOOD IMMUNE CELL MAPPER
+Complete Python Implementation
+====================================
+
+📦 PROJECT STRUCTURE
+
+t1d_tissue_blood_mapper/
+│
+├── 🎯 ENTRY POINTS
+│   ├── main_pipeline.py          [Main pipeline orchestrator]
+│   ├── example_usage.py           [7 example workflows]
+│   └── generate_synthetic_data.py [Test data generator]
+│
+├── 🔧 CORE MODULES
+│   ├── preprocessing.py           [QC, normalization, integration]
+│   ├── scarches_training.py       [scVI/scArches transfer learning]
+│   ├── feature_engineering.py     [Feature extraction & aggregation]
+│   ├── elastic_net_models.py      [Elastic Net regression models]
+│   └── validation.py              [Comprehensive validation suite]
+│
+├── ⚙️ CONFIGURATION
+│   ├── config.yaml                [Main configuration file]
+│   └── requirements.txt           [Python dependencies]
+│
+└── 📖 DOCUMENTATION
+    ├── README.md                  [Complete documentation (12KB)]
+    ├── QUICKSTART.md              [Quick start guide (6.6KB)]
+    └── PACKAGE_SUMMARY.md         [This summary (13KB)]
+
+📊 STATISTICS
+- Total files: 13
+- Lines of code: 4,147
+- Python modules: 7
+- Documentation: 3
+- Size: ~150 KB (code only)
+
+🚀 QUICK START
+1. Install: pip install -r requirements.txt
+2. Test:    python generate_synthetic_data.py
+3. Run:     python main_pipeline.py --config config_synthetic.yaml
+
+📚 FULL DOCUMENTATION
+See README.md for complete usage instructions
