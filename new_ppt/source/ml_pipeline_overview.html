@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Few-Shot GNN Pipeline Overview</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            width: 900px;
+            height: 500px;
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            border-radius: 16px;
+            border: 2px solid #cbd5e1;
+            padding: 18px 22px;
+            position: relative;
+        }
+
+        .title {
+            text-align: center;
+            font-size: 18px;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            text-align: center;
+            font-size: 11px;
+            color: #64748b;
+            margin-bottom: 18px;
+        }
+
+        .pipeline {
+            display: flex;
+            align-items: stretch;
+            gap: 6px;
+            height: 380px;
+        }
+
+        .stage {
+            flex: 1;
+            border-radius: 12px;
+            padding: 10px 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            border: 2px solid;
+        }
+
+        .stage-num {
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #fff;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 10px;
+            border-radius: 10px;
+            border: 2px solid;
+        }
+
+        .stage h3 {
+            font-size: 11px;
+            font-weight: 700;
+            text-align: center;
+            margin-top: 8px;
+            margin-bottom: 8px;
+        }
+
+        .stage-content {
+            font-size: 9px;
+            color: #334155;
+            line-height: 1.5;
+            text-align: left;
+            width: 100%;
+        }
+
+        .stage-content li {
+            margin-bottom: 4px;
+            list-style: none;
+            padding-left: 12px;
+            position: relative;
+        }
+
+        .stage-content li::before {
+            content: '▸';
+            position: absolute;
+            left: 0;
+            font-weight: bold;
+        }
+
+        .stage-icon {
+            font-size: 28px;
+            margin-bottom: 2px;
+            margin-top: 4px;
+        }
+
+        /* Arrow between stages */
+        .arrow-col {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 20px;
+            flex-shrink: 0;
+        }
+
+        .arrow-col svg {
+            width: 18px;
+            height: 30px;
+        }
+
+        /* Stage colors */
+        .stage-1 {
+            background: linear-gradient(180deg, #fef3c7, #fde68a);
+            border-color: #f59e0b;
+        }
+
+        .stage-1 .stage-num {
+            border-color: #f59e0b;
+            color: #92400e;
+        }
+
+        .stage-1 h3 {
+            color: #92400e;
+        }
+
+        .stage-1 li::before {
+            color: #f59e0b;
+        }
+
+        .stage-2 {
+            background: linear-gradient(180deg, #dbeafe, #bfdbfe);
+            border-color: #3b82f6;
+        }
+
+        .stage-2 .stage-num {
+            border-color: #3b82f6;
+            color: #1e40af;
+        }
+
+        .stage-2 h3 {
+            color: #1e40af;
+        }
+
+        .stage-2 li::before {
+            color: #3b82f6;
+        }
+
+        .stage-3 {
+            background: linear-gradient(180deg, #ede9fe, #ddd6fe);
+            border-color: #7c3aed;
+        }
+
+        .stage-3 .stage-num {
+            border-color: #7c3aed;
+            color: #5b21b6;
+        }
+
+        .stage-3 h3 {
+            color: #5b21b6;
+        }
+
+        .stage-3 li::before {
+            color: #7c3aed;
+        }
+
+        .stage-4 {
+            background: linear-gradient(180deg, #d1fae5, #a7f3d0);
+            border-color: #10b981;
+        }
+
+        .stage-4 .stage-num {
+            border-color: #10b981;
+            color: #065f46;
+        }
+
+        .stage-4 h3 {
+            color: #065f46;
+        }
+
+        .stage-4 li::before {
+            color: #10b981;
+        }
+
+        .stage-5 {
+            background: linear-gradient(180deg, #fce7f3, #fbcfe8);
+            border-color: #ec4899;
+        }
+
+        .stage-5 .stage-num {
+            border-color: #ec4899;
+            color: #9d174d;
+        }
+
+        .stage-5 h3 {
+            color: #9d174d;
+        }
+
+        .stage-5 li::before {
+            color: #ec4899;
+        }
+
+        .highlight-box {
+            background: #fff;
+            border: 1px solid;
+            border-radius: 6px;
+            padding: 4px 6px;
+            margin-top: 6px;
+            font-size: 9px;
+            font-weight: 600;
+            text-align: center;
+            width: 100%;
+        }
+
+        .stage-1 .highlight-box {
+            border-color: #f59e0b;
+            color: #92400e;
+        }
+
+        .stage-2 .highlight-box {
+            border-color: #3b82f6;
+            color: #1e40af;
+        }
+
+        .stage-3 .highlight-box {
+            border-color: #7c3aed;
+            color: #5b21b6;
+        }
+
+        .stage-4 .highlight-box {
+            border-color: #10b981;
+            color: #065f46;
+        }
+
+        .stage-5 .highlight-box {
+            border-color: #ec4899;
+            color: #9d174d;
+        }
+
+        /* Bottom output bar */
+        .output-bar {
+            position: absolute;
+            bottom: 10px;
+            left: 22px;
+            right: 22px;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .output-tag {
+            font-size: 10px;
+            font-weight: 600;
+            padding: 4px 14px;
+            border-radius: 20px;
+            color: #fff;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <div class="title">Few-Shot GNN Pipeline for β-Cell State Prediction</div>
+        <div class="subtitle">End-to-end: scRNA-seq Data → Bipartite Graph → Neighborhood Aggregation → Prototypical
+            Classification → Prediction</div>
+
+        <div class="pipeline">
+
+            <!-- Stage 1: Data -->
+            <div class="stage stage-1">
+                <div class="stage-num">STAGE 1</div>
+                <div class="stage-icon">🧬</div>
+                <h3>Data<br>Generation</h3>
+                <div class="stage-content">
+                    <ul>
+                        <li>scRNA-seq profiling</li>
+                        <li>500 immune cells</li>
+                        <li>100 β-cells (scarce)</li>
+                        <li>50 gene features/cell</li>
+                        <li>4 β-cell states:<br>
+                            <span style="color:#10b981;">●</span> Healthy
+                            <span style="color:#f59e0b;">●</span> Stressed<br>
+                            <span style="color:#f97316;">●</span> Dysfunc.
+                            <span style="color:#ef4444;">●</span> Apoptotic
+                        </li>
+                    </ul>
+                </div>
+                <div class="highlight-box">Cytokines + Stress Genes</div>
+            </div>
+
+            <!-- Arrow -->
+            <div class="arrow-col">
+                <svg viewBox="0 0 18 30">
+                    <polygon points="0,5 12,15 0,25" fill="#94a3b8" />
+                </svg>
+            </div>
+
+            <!-- Stage 2: Graph -->
+            <div class="stage stage-2">
+                <div class="stage-num">STAGE 2</div>
+                <div class="stage-icon">🕸️</div>
+                <h3>Bipartite Graph<br>Construction</h3>
+                <div class="stage-content">
+                    <ul>
+                        <li>Immune → β-cell edges</li>
+                        <li>Edge weight =<br><code style="font-size:8px;">w = x̄_cyto × x̄_stress / C</code></li>
+                        <li>~2,500 total edges</li>
+                        <li>~25 connections per β-cell</li>
+                        <li>Models ligand-receptor signaling</li>
+                    </ul>
+                </div>
+                <div class="highlight-box">G = (V_I ∪ V_B, E)</div>
+            </div>
+
+            <!-- Arrow -->
+            <div class="arrow-col">
+                <svg viewBox="0 0 18 30">
+                    <polygon points="0,5 12,15 0,25" fill="#94a3b8" />
+                </svg>
+            </div>
+
+            <!-- Stage 3: Feature Engineering -->
+            <div class="stage stage-3">
+                <div class="stage-num">STAGE 3</div>
+                <div class="stage-icon">⚙️</div>
+                <h3>Feature<br>Engineering</h3>
+                <div class="stage-content">
+                    <ul>
+                        <li>β-cell own features<br>(50 genes)</li>
+                        <li>Aggregated immune neighbor features<br>(mean of connected)</li>
+                        <li>Combined vector:<br><strong>100 dimensions</strong></li>
+                        <li>StandardScaler normalization</li>
+                    </ul>
+                </div>
+                <div class="highlight-box">h_j = [x_j ‖ mean(N(j))]</div>
+            </div>
+
+            <!-- Arrow -->
+            <div class="arrow-col">
+                <svg viewBox="0 0 18 30">
+                    <polygon points="0,5 12,15 0,25" fill="#94a3b8" />
+                </svg>
+            </div>
+
+            <!-- Stage 4: Few-Shot Learning -->
+            <div class="stage stage-4">
+                <div class="stage-num">STAGE 4</div>
+                <div class="stage-icon">🎯</div>
+                <h3>Few-Shot<br>Classification</h3>
+                <div class="stage-content">
+                    <ul>
+                        <li><strong>5-shot</strong> learning<br>(5 examples/class)</li>
+                        <li>Support set: 20 cells</li>
+                        <li>Query set: 80 cells</li>
+                        <li>Prototypical Network:<br>class centroids</li>
+                        <li>Euclidean distance classification</li>
+                    </ul>
+                </div>
+                <div class="highlight-box">c_k = mean(S_k)</div>
+            </div>
+
+            <!-- Arrow -->
+            <div class="arrow-col">
+                <svg viewBox="0 0 18 30">
+                    <polygon points="0,5 12,15 0,25" fill="#94a3b8" />
+                </svg>
+            </div>
+
+            <!-- Stage 5: Results -->
+            <div class="stage stage-5">
+                <div class="stage-num">STAGE 5</div>
+                <div class="stage-icon">📊</div>
+                <h3>Prediction<br>& Results</h3>
+                <div class="stage-content">
+                    <ul>
+                        <li><strong>88.8% accuracy</strong></li>
+                        <li>F1-score: 0.875</li>
+                        <li>3.5× more data efficient</li>
+                        <li>4/10 top features from immune cells</li>
+                        <li>Validates cross-cell prediction</li>
+                    </ul>
+                </div>
+                <div class="highlight-box">β-Cell State Prediction</div>
+            </div>
+
+        </div>
+
+    </div>
+
+</body>
+
+</html>

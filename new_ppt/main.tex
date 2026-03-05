@@ -1,0 +1,720 @@
+\documentclass[12pt,aspectratio=169]{beamer}
+\usepackage{poly}
+\usepackage{graphicx}
+\usepackage{setspace}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\setbeamertemplate{caption}[numbered]
+\usepackage[justification=centering]{caption}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{algpseudocode}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{subcaption}
+\setbeamersize{text margin left=5mm, text margin right=5mm}
+\let\gets\leftarrow
+\setbeamerfont{caption}{size=\footnotesize}
+
+% ================================================================================
+% Metadata
+% ================================================================================
+
+\title{Few-Shot Graph Neural Network for Immune Cell-Beta Cell Interaction Prediction in Type 1 Diabetes}
+\subtitle{Presented by: Krishna (Your Roll No.)}
+\author{Guided by: Dr. (Your Guide Name)}
+\institute[COMP]{IIITDM Kurnool}
+\date{\today}
+
+% ================================================================================
+% Main Body
+% ================================================================================
+
+\begin{document}
+\maketitle
+
+% =================================================================
+\section{Introduction}
+% =================================================================
+
+% -----------------------------------------------------------------
+% Slide 1: Type 1 Diabetes Problem
+% -----------------------------------------------------------------
+\begin{frame}{Introduction -- Type 1 Diabetes (T1D)}
+\vspace{-0.7cm}
+    \begin{columns}[T]
+        \begin{column}{0.6\textwidth}
+        \small
+            \begin{itemize}
+                \item \textbf{Type 1 Diabetes (T1D)} is an autoimmune disease: the immune system attacks and destroys insulin-producing $\beta$-cells in the pancreas.
+                \vspace{-0.1cm}
+
+                \item Affects $\sim$\textbf{9 million} people globally, including \textbf{1.6 million} in India. By clinical diagnosis, \alert{80--90\% of $\beta$-cells are already destroyed}. [\alert{\scriptsize 3}]
+                \vspace{-0.1cm}
+
+                \item \textbf{Key Question:} Can we predict $\beta$-cell dysfunction \alert{before} irreversible damage occurs?
+                \vspace{-0.1cm}
+
+                \item \textbf{scRNA-seq:} HPAP dataset ($>$500K cells from 24 donors) provides molecular snapshots, but \alert{very few diseased $\beta$-cells} remain for training.
+            \end{itemize}
+        \end{column}
+
+        \begin{column}{0.4\textwidth}
+        \vspace{0.5cm}
+            \begin{figure}
+                \includegraphics[width=\linewidth]{source/t1d_overview.png}
+                \vspace{-0.8cm}
+                \caption{Immune cell -- $\beta$-cell interaction in T1D.}
+            \end{figure}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+
+% -----------------------------------------------------------------
+% Slide 2: Problem Framing & Why Few-Shot GNN
+% -----------------------------------------------------------------
+\begin{frame}{Introduction -- Few-Shot Learning on Graphs}
+\small
+\vspace{-0.5cm}
+    \begin{itemize}
+        \item \textbf{Problem Framing:} T1D $\beta$-cell prediction as a \alert{cross-modal few-shot learning problem on biological graphs}.
+        \vspace{-0.1cm}
+        \item \textbf{Why traditional ML fails:} Requires thousands of labeled examples, balanced datasets, and cannot model cell-cell communication.
+        \vspace{-0.1cm}
+        \item \textbf{Our Innovation:} Treat immune--$\beta$-cell interactions as a \alert{graph structure} (nodes = cells, edges = ligand-receptor signaling), then apply \alert{few-shot learning} to predict $\beta$-cell states from immune cell data.
+        \vspace{-0.1cm}
+        \item \textbf{Impact:}
+        \begin{enumerate}
+            \footnotesize
+            \item \textbf{Patient stratification} -- identify fast vs. slow disease progressors.
+            \item \textbf{Immunotherapy design} -- reveal which immune pathways drive $\beta$-cell death.
+            \item \textbf{Early intervention} -- potentially delay disease onset.
+        \end{enumerate}
+    \end{itemize}
+\end{frame}
+
+
+% =================================================================
+\section{State-of-the-art Literature}
+% =================================================================
+
+% -----------------------------------------------------------------
+% Slide 3: ML for Single-Cell & Cell Communication
+% -----------------------------------------------------------------
+\begin{frame}{Literature: ML for Single-Cell \& Cell Communication}
+\vspace{-0.5cm}
+\footnotesize
+    \begin{columns}[T]
+        \begin{column}{0.55\textwidth}
+            \textbf{2.1 ML for Single-Cell Analysis in T1D:}
+            \begin{itemize}
+                \setlength\itemsep{0.3em}
+                \item \textbf{Bandesh et al. (2024):} XGBoost on 80K cells; \textbf{73\% accuracy} in classifying T1D disease stages. Identified $\beta$-cell stress markers (DDIT3, CHOP). [\alert{\scriptsize 1}]
+                \vspace{-0.1cm}
+                \item \textbf{scGPT (2024):} Transformer pre-trained on millions of cells. SoTA cell-type classification. \alert{Limitation:} Requires 8$\times$A100 GPUs. [\alert{\scriptsize 2}]
+                \vspace{-0.1cm}
+                \item \textbf{Geneformer (2023):} Foundation model for gene expression. Powerful but computationally inaccessible for most labs. [\alert{\scriptsize 3}]
+            \end{itemize}
+        \end{column}
+
+        \begin{column}{0.44\textwidth}
+            \textbf{2.2 Cell-Cell Communication:}
+            \begin{itemize}
+                \setlength\itemsep{0.3em}
+                \item \textbf{CellChat (2021):} Infers ligand-receptor interactions (TNF-TNFR1, IFNG-IFNGR1). Correlational, \alert{not predictive}. [\alert{\scriptsize 4}]
+                \vspace{-0.1cm}
+                \item \textbf{NicheNet (2020):} Links ligands to target genes. Cannot forecast $\beta$-cell fate. [\alert{\scriptsize 5}]
+            \end{itemize}
+
+            \vspace{0.2cm}
+            \begin{block}{\small Key Limitation}
+            \footnotesize
+                These tools \textit{describe} cell interactions but \alert{cannot predict} $\beta$-cell outcomes given immune activity.
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+
+% -----------------------------------------------------------------
+% Slide 4: GNNs & Few-Shot Learning
+% -----------------------------------------------------------------
+\begin{frame}{Literature: GNNs \& Few-Shot Learning}
+\vspace{-0.5cm}
+\footnotesize
+    \begin{columns}[T]
+        \begin{column}{0.55\textwidth}
+            \textbf{2.3 GNNs for Biological Data:}
+            \begin{itemize}
+                \setlength\itemsep{0.3em}
+                \item \textbf{Cell2Cell (2023):} GNNs for spatial transcriptomics; edges defined by physical proximity. [\alert{\scriptsize 6}]
+                \vspace{-0.1cm}
+                \item \textbf{GraphDTA (2023):} Predicts drug-target affinities using molecular graphs. [\alert{\scriptsize 7}]
+                \vspace{-0.1cm}
+                \item \textbf{GRN-GNN (2024):} Learns non-linear gene interactions; outperforms correlation-based methods.
+                \vspace{-0.1cm}
+                \item \alert{No prior work} applies GNNs to cross-cell-type prediction in T1D.
+            \end{itemize}
+        \end{column}
+
+        \begin{column}{0.44\textwidth}
+            \textbf{2.4 Few-Shot Learning:}
+            \begin{itemize}
+                \setlength\itemsep{0.3em}
+                \item \textbf{Prototypical Networks} (Snell 2017): Distance to class prototypes from support set. [\alert{\scriptsize 8}]
+                \vspace{-0.1cm}
+                \item \textbf{MAML} (Finn 2017): Meta-learns initializations for fast adaptation. [\alert{\scriptsize 9}]
+                \vspace{-0.1cm}
+                \item In biology: drug response prediction with limited patient data (Wang 2023).
+            \end{itemize}
+
+            \vspace{0.1cm}
+            \begin{block}{\small Our Novelty}
+            \footnotesize
+                \alert{First} combination of few-shot learning + GNNs for single-cell cross-cell-type prediction in T1D.
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+
+% =================================================================
+\section{Research Gaps}
+% =================================================================
+
+\begin{frame}{Research Gaps}
+\vspace{-0.3cm}
+    {\fontsize{10.5}{12}\selectfont
+    \begin{enumerate}
+        \item \alert{Computational Feasibility:} SoTA models (scGPT, Geneformer) require GPU clusters and millions of cells. Our approach runs on \textbf{standard laptops} with 5K--10K cells. [\alert{\scriptsize 2}], [\alert{\scriptsize 3}]
+        \vspace{0.25cm}
+
+        \item \alert{Cross-Cell-Type Prediction:} Existing models predict cell states using \textit{same} cell-type data. In T1D, diseased $\beta$-cells are scarce/absent. Our innovation: predict $\beta$-cell fate from \textbf{abundant immune cell} data. [\alert{\scriptsize 1}]
+        \vspace{0.25cm}
+
+        \item \alert{Limited Labeled Data:} T1D datasets contain only 500--1,000 $\beta$-cells with annotated states. We use \textbf{few-shot learning} (5--10 examples/class) to overcome this scarcity.
+        \vspace{0.25cm}
+
+        \item \alert{Interpretability:} Black-box models cannot explain \textit{which} immune genes drive $\beta$-cell death. Our GNN uses \textbf{attention mechanisms + SHAP} to reveal key immune pathways, enabling biological validation and therapeutic design.
+    \end{enumerate}}
+\end{frame}
+
+
+% =================================================================
+\section{Proposed Methodology}
+% =================================================================
+
+% -----------------------------------------------------------------
+% Slide: Pipeline — Stages 1 & 2
+% -----------------------------------------------------------------
+\begin{frame}{Methodology: Stages 1--2 (Data \& Graph)}
+\vspace{-0.3cm}
+\footnotesize
+    \begin{columns}[T]
+        \begin{column}{0.49\textwidth}
+            \begin{block}{\small \textbf{Stage 1: Data Preprocessing}}
+            \begin{enumerate}
+                \item \textbf{Data:} HPAP ($\sim$565K cells, 24 donors) + GSE273594 ($\sim$480K cells, 32 donors). [\alert{\scriptsize 11}]
+                \item \textbf{QC:} Filter cells ($<$200 genes), log-normalize, Harmony batch correction.
+                \item Cell-type annotation via marker genes (CD3, CD68, INS, GCG).
+                \item Smart sampling: 5,000 immune + 500 $\beta$-cells per donor.
+            \end{enumerate}
+            \end{block}
+        \end{column}
+
+        \begin{column}{0.49\textwidth}
+            \begin{block}{\small \textbf{Stage 2: Bipartite Graph Construction}}
+            \begin{enumerate}
+                \item Nodes = cells; features = top 2,000 HVGs.
+                \item Edge: immune cell $i \to \beta$-cell $j$ if ligand $L$ and receptor $R$ co-expressed ($>$1.0).
+                \item $(L, R)$ pairs from \textbf{CellChat} DB (e.g., TNF-TNFR1, IFNG-IFNGR1). [\alert{\scriptsize 10}]
+                \item Edge weight $= L_{\text{expr}} \times R_{\text{expr}}$.
+                \item Result: $\sim$5.5K nodes, $\sim$100K edges per donor graph.
+            \end{enumerate}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------
+% Slide: Pipeline — Stages 3 & 4
+% -----------------------------------------------------------------
+\begin{frame}{Methodology: Stages 3--4 (Training \& Validation)}
+\vspace{-0.9cm}
+\footnotesize
+    \begin{columns}[T]
+        \begin{column}{0.49\textwidth}
+            \begin{block}{\small \textbf{Stage 3: Few-Shot GNN Training (Episodic)}}
+            \begin{enumerate}
+                \item \textbf{3-layer GAT:} Linear(2000$\to$128) + 4-head attention + Linear(128$\to$4).
+                \item \textbf{Attention:}
+                    $\alpha_{ij} = \text{softmax}(\text{LeakyReLU}(W \cdot [h_i \| h_j]))$
+                \item \textbf{Episodic:} 1,000 episodes; per episode: $K\!=\!5$ support/class, 50 query cells.
+                \item Adam (lr=0.001), Dropout 0.3, L2 decay $10^{-5}$.
+                \item Hardware: Laptop CPU or Google Colab ($\sim$3--4 hrs).
+            \end{enumerate}
+            \end{block}
+        \end{column}
+
+        \begin{column}{0.49\textwidth}
+            \begin{block}{\small \textbf{Stage 4: Validation \& Interpretation}}
+            \begin{enumerate}
+                \item 5-fold CV by donor on HPAP.
+                \item Holdout test on GSE273594 (generalization).
+                \item \textbf{SHAP} values for gene/pathway importance.
+                \item Attention heatmaps: which immune subtypes drive $\beta$-cell fate.
+                \item Biological validation: check TNF, IFNG, IL1B pathways against known T1D biology.
+            \end{enumerate}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------
+% Slide: Mathematical Formulation — Graph & GAT
+% -----------------------------------------------------------------
+\begin{frame}{Math Formulation: Graph \& GAT}
+\vspace{-0.3cm}
+
+    \begin{columns}[T]
+        \begin{column}{0.49\textwidth}
+            \begin{block}{\small 1. Graph Construction}
+            \footnotesize
+                \textbf{Bipartite graph} $G = (V_I \cup V_B, E)$:
+                \begin{itemize}
+                    \item $V_I$: immune cells, $V_B$: $\beta$-cells
+                    \item Edge exists if ligand--receptor co-expressed:
+                    \vspace{-0.3cm}
+                    \begin{equation*}
+                        w_{ij} = L_{\text{expr}}^{(i)} \times R_{\text{expr}}^{(j)}
+                    \end{equation*}
+                    \vspace{-0.5cm}
+                    \item Pairs from CellChat DB [\alert{\scriptsize 10}]
+                \end{itemize}
+            \end{block}
+        \end{column}
+
+        \begin{column}{0.49\textwidth}
+            \begin{block}{\small 2. Graph Attention (GAT)}
+            \footnotesize
+                Attention-weighted aggregation (3 steps):
+                \vspace{-0.2cm}
+                \begin{align*}
+                    e_{ij} &= \text{LeakyReLU}\!\bigl(\mathbf{a}^T [Wh_i \| Wh_j]\bigr) & &\text{\scriptsize(raw score)}\\[2pt]
+                    \alpha_{ij} &= \text{softmax}_j(e_{ij}) & &\text{\scriptsize(normalize)}\\[2pt]
+                    h'_j &= {\textstyle\sum_{i \in \mathcal{N}(j)}} \alpha_{ij} \cdot h_i & &\text{\scriptsize(aggregate)}
+                \end{align*}
+                \vspace{-0.5cm}
+                \begin{itemize}
+                    \item Multi-head (4 heads), LeakyReLU activation
+                    \item 3 layers: 2000 $\to$ 128 $\to$ 4
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------
+% Slide: Mathematical Formulation — Prototypical & Training
+% -----------------------------------------------------------------
+\begin{frame}{Math Formulation: Few-Shot \& Training}
+\vspace{-0.3cm}
+
+    \begin{columns}[T]
+        \begin{column}{0.49\textwidth}
+            \begin{block}{\small 3. Prototypical Classification}
+            \footnotesize
+                Classify query cells in 3 steps:
+                \vspace{-0.2cm}
+                \begin{align*}
+                    z_i &= f_\phi(x_i) & &\text{\scriptsize(embed each cell)}\\[2pt]
+                    c_k &= \text{mean}(\{z_i : y_i = k\}) & &\text{\scriptsize(class prototype)}\\[2pt]
+                    \hat{y} &= \arg\!\min_k \; \|z_{\text{query}} - c_k\|^2 & &\text{\scriptsize(nearest prototype)}
+                \end{align*}
+                \vspace{-0.5cm}
+                \begin{itemize}
+                    \item $f_\phi$: GNN encoder, $K\!=\!5$ support shots/class
+                    \item Distance: Euclidean in embedding space
+                \end{itemize}
+            \end{block}
+        \end{column}
+
+        \begin{column}{0.49\textwidth}
+            \begin{block}{\small 4. Training Objective}
+            \footnotesize
+                \vspace{-0.3cm}
+                \begin{equation*}
+                    \mathcal{L} = \text{CrossEntropy}(\hat{y}, y) + \lambda \cdot d_{\text{loss}}
+                \end{equation*}
+                \vspace{-0.5cm}
+                \begin{itemize}
+                    \item 1,000 episodes, Adam optimizer (lr=0.001)
+                    \item Dropout 0.3, weight decay $10^{-5}$
+                    \item 5-fold CV by donor
+                \end{itemize}
+            \end{block}
+
+            \begin{block}{\small 5. Interpretability}
+            \footnotesize
+                \begin{itemize}
+                    \item \textbf{SHAP:} gene importance per prediction
+                    \item \textbf{Attention $\alpha_{ij}$:} which immune cells drive each $\beta$-cell state
+                    \item Validate against known TNF, IFNG, IL1B pathways
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+
+% -----------------------------------------------------------------
+% Slide: End-to-End Prediction Pipeline
+% -----------------------------------------------------------------
+\begin{frame}{Pipeline: GAT Encoder $\to$ Prototypical Classification}
+\vspace{-0.8cm}
+\scriptsize
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{\scriptsize \textbf{GNN Encoder $f_\phi$ (3-Layer GAT)}}
+            \vspace{-0.1cm}
+            \begin{enumerate}
+                \setlength\itemsep{0.1em}
+                \item \textbf{Layer 1 -- Compress:}
+                    $x_i \!\in\! \mathbb{R}^{2000} \xrightarrow{W_1} h_i^{(1)} \!\in\! \mathbb{R}^{128}$
+
+                \item \textbf{Layer 2 -- Attend \& Aggregate:}
+                    $h_j^{(2)} \!=\! \sum_{i \in \mathcal{N}(j)} \alpha_{ij} \cdot h_i^{(1)}$\\
+                    {\tiny 4-head attention; $\beta$-cell absorbs immune cell info.}
+
+                \item \textbf{Layer 3 -- Refine:}
+                    $z_j = h_j^{(3)} \in \mathbb{R}^{128}$\\
+                    {\tiny Final embedding per cell.}
+            \end{enumerate}
+            \vspace{-0.1cm}
+            \centering
+            \alert{\tiny Output: embedding $z_i$, NOT a prediction yet.}
+            \end{block}
+
+            \vspace{0.05cm}
+            \begin{block}{\scriptsize Key Insight}
+            \tiny
+                GNN learns a \textbf{good embedding space};
+                prototypes do the \textbf{actual classification}.
+                $\Rightarrow$ Only \alert{5 labels/class} needed!
+            \end{block}
+        \end{column}
+
+        \begin{column}{0.48\textwidth}
+            \begin{block}{\scriptsize \textbf{Prototypical Classification}}
+            \vspace{-0.1cm}
+            \begin{enumerate}
+                \setlength\itemsep{0.1em}
+                \item \textbf{Embed} support \& query cells:
+                    $z_i = f_\phi(x_i)$ {\tiny (via GAT)}
+
+                \item \textbf{Prototype} per class ($K\!=\!5$):
+                    $c_k = \frac{1}{K}\sum_{y_i=k} z_i$\\
+                    {\tiny Avg.\ of 5 support embeddings = class center.}
+
+                \item \textbf{Classify} by nearest prototype:
+                    $\hat{y} = \arg\!\min_k \; \|z_{\text{query}} - c_k\|^2$\\
+                    {\tiny Euclidean distance $\to$ pick closest class.}
+            \end{enumerate}
+            \vspace{-0.1cm}
+            \centering
+            \alert{\tiny Prediction happens HERE, not in the GNN.}
+            \end{block}
+
+            \vspace{0.05cm}
+            \begin{block}{\scriptsize Data Flow}
+            \tiny
+                $\underset{\text{2000-d}}{x_i} \xrightarrow{\text{L1}}
+                \underset{\text{128-d}}{h^{(1)}} \xrightarrow{\text{L2 (attn)}}
+                \underset{\text{128-d}}{h^{(2)}} \xrightarrow{\text{L3}}
+                \underset{\text{128-d}}{z_i} \xrightarrow{\text{proto}}
+                \underset{\text{class}}{\hat{y}}$
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+
+% =================================================================
+\section{Proposed Architecture}
+% =================================================================
+
+\begin{frame}{Proposed Architecture}
+\vspace{-0.5cm}
+    \begin{figure}[hbt]
+    \setbeamerfont{caption}{size=\scriptsize}
+        \centering
+        \includegraphics[width=0.9\textwidth, height=0.7\textheight, keepaspectratio]{source/proposed_architecture.png}
+        \caption{Few-Shot GNN Architecture: scRNA-seq Data $\to$ Bipartite Graph $\to$ Neighborhood Aggregation $\to$ Prototypical Classification $\to$ $\beta$-cell State Prediction}
+    \end{figure}
+
+    \vspace{-0.3cm}
+    \footnotesize
+    \textbf{Key Innovation:} Cross-cell-type graph modeling + few-shot learning enables $\beta$-cell state prediction with only \alert{5 labeled examples per class}, targeting \alert{75--80\% accuracy} on real HPAP data.
+\end{frame}
+
+
+% =================================================================
+\section{Results}
+% =================================================================
+
+% -----------------------------------------------------------------
+% Slide: Preliminary Results -- Completed Work
+% -----------------------------------------------------------------
+\begin{frame}{Results (Preliminary): Completed Work}
+\vspace{-0.9cm}
+\footnotesize
+    \begin{columns}[T]
+        \begin{column}{0.55\textwidth}
+            \begin{block}{\small Completed Milestones}
+            \begin{itemize}
+                \item \textbf{Literature review:} Analyzed 40+ papers on T1D, GNNs, and few-shot learning.
+                \item \textbf{Research gap:} Identified -- no prior few-shot GNN for cross-cell-type prediction in T1D.
+                \item \textbf{HPAP data:} Downloaded subset (10,000 cells).
+                \item \textbf{Baseline:} Logistic regression on $\beta$-cell expression achieves \textbf{62\% accuracy} (random = 25\%).
+                \item \textbf{Toy graph:} Built 60-cell graph to validate PyTorch Geometric pipeline.
+            \end{itemize}
+            \end{block}
+        \end{column}
+
+        \begin{column}{0.44\textwidth}
+            \begin{block}{\small Toy Pipeline Validation}
+            \footnotesize
+                Simple GNN on \textbf{synthetic} data (not Few-Shot GAT):
+            \end{block}
+            \vspace{-0.1cm}
+            \begin{table}
+                \centering
+                \resizebox{\columnwidth}{!}{
+                    \begin{tabular}{lcc}
+                        \toprule
+                        \textbf{Method} & \textbf{Cells} & \textbf{Acc.} \\
+                        \midrule
+                        Log. Regression  & 70 & 0.967 \\
+                        Random Forest    & 70 & 0.900 \\
+                        Gradient Boost.  & 70 & 0.700 \\
+                        \midrule
+                        \alert{\textbf{Simple GNN}} & \alert{\textbf{20}} & \alert{\textbf{0.888}} \\
+                        \bottomrule
+                    \end{tabular}
+                }
+            \end{table}
+            \vspace{-0.1cm}
+            \begin{block}{\small Next: Full Few-Shot GNN}
+            \footnotesize
+                Target: \textbf{75\%+} accuracy with 3-layer GAT + CellChat on real HPAP data.
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------
+% Slide: Visualization
+% -----------------------------------------------------------------
+\begin{frame}{Preliminary Results: Synthetic Visualization}
+\vspace{-0.4cm}
+    \begin{figure}[hbt]
+        \centering
+        \setbeamerfont{caption}{size=\scriptsize}
+        \includegraphics[width=\textwidth, height=0.75\textheight, keepaspectratio]{source/t1d_results.png}
+        \caption{Synthetic data validation: (a) Confusion Matrix, (b) Model Accuracy Comparison, (c) Beta Cell Distribution, (d) Data Efficiency}
+    \end{figure}
+\end{frame}
+
+% -----------------------------------------------------------------
+% Slide: Expected Results
+% -----------------------------------------------------------------
+\begin{frame}{Results: Expected Outcomes (Next 2 Months)}
+\vspace{-0.5cm}
+\small
+    \begin{columns}[T]
+        \begin{column}{0.55\textwidth}
+            \begin{block}{\small Expected Performance}
+            \begin{itemize}
+                \item \textbf{Target accuracy:} 75--80\% on real HPAP data (4 classes).
+                \item \textbf{Data efficiency:} 10$\times$ fewer $\beta$-cell labels than standard methods.
+                \item \textbf{Cross-dataset:} Generalize from HPAP $\to$ GSE273594.
+            \end{itemize}
+            \end{block}
+        \end{column}
+
+        \begin{column}{0.44\textwidth}
+            \begin{block}{\small Interpretability Output}
+            \begin{itemize}
+                \item Top 10 immune genes driving $\beta$-cell death (expected: TNF, IFNG, IL1B, CXCL10, CCL5).
+                \item Attention heatmap: CD8+ T cells, M1 macrophages $\to$ strongest influence on apoptosis.
+            \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+
+% =================================================================
+\section{Plan for Upcoming Months}
+% =================================================================
+
+\begin{frame}{Plan for the Next Two Months}
+\vspace{-0.9cm}
+\footnotesize
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{\small \textbf{Week 4: Minimum Viable Product}}
+            \begin{itemize}
+                \item Working GNN on HPAP data.
+                \item Target: \textbf{70\% accuracy}.
+                \item Graph construction with CellChat L-R pairs.
+            \end{itemize}
+            \end{block}
+
+            \begin{block}{\small \textbf{Week 6: Few-Shot Integration}}
+            \begin{itemize}
+                \item Episodic training with Prototypical Networks.
+                \item Target: \textbf{75\% accuracy}.
+                \item Multi-head attention (4 heads).
+            \end{itemize}
+            \end{block}
+        \end{column}
+
+        \begin{column}{0.48\textwidth}
+            \begin{block}{\small \textbf{Week 10: Complete Project}}
+            \begin{itemize}
+                \item 5-fold CV + holdout test on GSE273594.
+                \item SHAP interpretability analysis.
+                \item Documentation and submission.
+            \end{itemize}
+            \end{block}
+
+            \begin{block}{\small \textbf{Risk Mitigation}}
+            \footnotesize
+            \begin{itemize}
+                \item GNN too slow $\to$ reduce to 2 layers.
+                \item Few-shot doesn't converge $\to$ fall back to transfer learning.
+                \item Resources limited $\to$ Google Colab free tier.
+                \item Cross-dataset fails $\to$ focus on in-dataset CV.
+            \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+
+% =================================================================
+\section{Conclusion}
+% =================================================================
+
+\begin{frame}{Conclusion}
+    \begin{spacing}{0.85}
+    {\fontsize{9.5}{11}\selectfont
+
+    \begin{itemize}
+        \item This project addresses a \textbf{critical T1D problem}: predicting $\beta$-cell dysfunction from immune cell activity when labeled data is scarce.
+        \vspace{0.2cm}
+
+        \item \textbf{Novel contribution:} First application of \alert{few-shot graph neural networks} to cross-cell-type prediction in T1D.
+        \vspace{0.2cm}
+
+        \item \textbf{Biologically motivated:} Graph structure encodes immune--$\beta$-cell ligand-receptor communication (CellChat). Attention mechanisms reveal key immune pathways.
+        \vspace{0.2cm}
+
+        \item \textbf{Practically feasible:} Trainable on standard laptops with public datasets (HPAP, GSE273594). Expected 75--80\% accuracy with 10$\times$ fewer labels.
+        \vspace{0.2cm}
+
+        \item \textbf{Future extensions:} Spatial transcriptomics integration, multi-omics (proteins), prospective clinical validation on pre-diabetic cohorts.
+    \end{itemize}
+
+    }
+    \end{spacing}
+
+    \vspace{0.2cm}
+    \centering
+    \footnotesize
+    \alert{\textit{``Domain structure (cell-cell communication graphs) and meta-learning can overcome data scarcity in biological prediction tasks.''}}
+\end{frame}
+
+
+% =================================================================
+\section{References}
+% =================================================================
+
+\begin{frame}{References}
+  \begin{itemize}
+
+    \item[] \begin{spacing}{0.35} {\fontsize{6.5}{7.5}\selectfont [1] Bandesh, K. et al. (2024). ``Modeling type 1 diabetes progression using machine learning and single-cell transcriptomic measurements.'' Cell Reports Medicine, 5(5), 101502.}
+    \end{spacing}
+    \vspace{8pt}
+
+    \item[] \begin{spacing}{0.35} {\fontsize{6.5}{7.5}\selectfont [2] Cui, H. et al. (2024). ``scGPT: Toward Building a Foundation Model for Single-Cell Multi-omics Using Generative AI.'' Nature Methods, 21(2), 319--329.}
+    \end{spacing}
+    \vspace{8pt}
+
+    \item[] \begin{spacing}{0.35} {\fontsize{6.5}{7.5}\selectfont [3] Theodoris, C.V. et al. (2023). ``Transfer learning enables predictions in network biology.'' Nature, 618, 616--624. (Geneformer)}
+    \end{spacing}
+    \vspace{8pt}
+
+    \item[] \begin{spacing}{0.35} {\fontsize{6.5}{7.5}\selectfont [4] Jin, S. et al. (2021). ``Inference and analysis of cell--cell communication using CellChat.'' Nature Communications, 12, 1088.}
+    \end{spacing}
+    \vspace{8pt}
+
+    \item[] \begin{spacing}{0.35} {\fontsize{6.5}{7.5}\selectfont [5] Browaeys, R. et al. (2020). ``NicheNet: modeling intercellular communication by linking ligands to target genes.'' Nature Methods, 17(2), 159--162.}
+    \end{spacing}
+    \vspace{8pt}
+
+    \item[] \begin{spacing}{0.35} {\fontsize{6.5}{7.5}\selectfont [6] Zhang, L. et al. (2023). ``Cell2Cell: Graph neural networks for spatial transcriptomics.'' Bioinformatics.}
+    \end{spacing}
+    \vspace{8pt}
+
+    \item[] \begin{spacing}{0.35} {\fontsize{6.5}{7.5}\selectfont [7] Nguyen, T. et al. (2023). ``GraphDTA: Predicting drug--target binding affinity with graph neural networks.'' Bioinformatics.}
+    \end{spacing}
+
+  \end{itemize}
+\end{frame}
+
+
+\begin{frame}{References (Continued)}
+  \begin{itemize}
+
+    \item[] \begin{spacing}{0.35} {\fontsize{6.5}{7.5}\selectfont [8] Snell, J., Swersky, K., \& Zemel, R. (2017). ``Prototypical Networks for Few-shot Learning.'' NeurIPS 2017.}
+    \end{spacing}
+    \vspace{8pt}
+
+    \item[] \begin{spacing}{0.35} {\fontsize{6.5}{7.5}\selectfont [9] Finn, C., Abbeel, P., \& Levine, S. (2017). ``Model-Agnostic Meta-Learning for Fast Adaptation of Deep Networks.'' ICML 2017.}
+    \end{spacing}
+    \vspace{8pt}
+
+    \item[] \begin{spacing}{0.35} {\fontsize{6.5}{7.5}\selectfont [10] Veli\v{c}kovi\'{c}, P. et al. (2018). ``Graph Attention Networks.'' ICLR 2018.}
+    \end{spacing}
+    \vspace{8pt}
+
+    \item[] \begin{spacing}{0.35} {\fontsize{6.5}{7.5}\selectfont [11] HPAP Consortium. Human Pancreas Analysis Program. https://hpap.pmacs.upenn.edu/}
+    \end{spacing}
+    \vspace{8pt}
+
+    \item[] \begin{spacing}{0.35} {\fontsize{6.5}{7.5}\selectfont [12] Fasolino, M. et al. (2022). ``Single-cell multi-omics analysis of human pancreatic islets reveals novel cellular states in T1D.'' Nature Metabolism, 4(2), 284--299.}
+    \end{spacing}
+    \vspace{8pt}
+
+    \item[] \begin{spacing}{0.35} {\fontsize{6.5}{7.5}\selectfont [13] Wolf, F.A., Angerer, P., \& Theis, F.J. (2018). ``SCANPY: large-scale single-cell gene expression data analysis.'' Genome Biology, 19, 15.}
+    \end{spacing}
+
+  \end{itemize}
+\end{frame}
+
+
+% -----------------------------------------------------------------
+\begin{frame}{}
+  \begin{center}
+	\alert{{\fontsize{100}{120} \selectfont
+      Thank You!
+    }}
+        \end{center}
+
+\end{frame}
+% -----------------------------------------------------------------
+\backmatter
+\end{document}

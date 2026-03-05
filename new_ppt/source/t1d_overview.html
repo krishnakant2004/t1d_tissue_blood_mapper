@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>T1D Overview — Immune Cell ↔ β-Cell Interaction</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      width: 780px;
+      height: 500px;
+      background: linear-gradient(135deg, #f8fafc 0%, #e8f4f8 100%);
+      border-radius: 16px;
+      border: 2px solid #cbd5e1;
+      padding: 18px 22px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .title {
+      text-align: center;
+      font-size: 18px;
+      font-weight: 700;
+      color: #1e293b;
+      margin-bottom: 4px;
+    }
+
+    .subtitle {
+      text-align: center;
+      font-size: 11px;
+      color: #64748b;
+      margin-bottom: 14px;
+    }
+
+    .stats-bar {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      margin-bottom: 14px;
+    }
+
+    .stat {
+      background: #fff;
+      border: 1.5px solid #94a3b8;
+      border-radius: 8px;
+      padding: 4px 12px;
+      font-size: 10px;
+      color: #334155;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .stat em {
+      color: #dc2626;
+      font-style: normal;
+      font-weight: 700;
+    }
+
+    .main-area {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      height: 310px;
+    }
+
+    /* Pancreas Section */
+    .pancreas-box {
+      width: 215px;
+      background: linear-gradient(180deg, #fef3c7 0%, #fde68a 100%);
+      border: 2px solid #f59e0b;
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .pancreas-box h3 {
+      font-size: 13px;
+      color: #92400e;
+      margin-bottom: 6px;
+    }
+
+    .beta-cell {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 8.5px;
+      font-weight: 600;
+      color: #fff;
+      margin: 2px;
+      text-align: center;
+      line-height: 1.1;
+    }
+
+    .healthy {
+      background: #10b981;
+    }
+
+    .stressed {
+      background: #f59e0b;
+    }
+
+    .dysfunctional {
+      background: #f97316;
+    }
+
+    .apoptotic {
+      background: #ef4444;
+    }
+
+    .beta-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 3px;
+      margin-top: 4px;
+    }
+
+    .pancreas-label {
+      font-size: 9.5px;
+      color: #78350f;
+      margin-top: 8px;
+      font-style: italic;
+    }
+
+    .data-note {
+      font-size: 9px;
+      color: #92400e;
+      margin-top: 5px;
+      background: rgba(255, 255, 255, 0.5);
+      border-radius: 6px;
+      padding: 4px 6px;
+      text-align: left;
+    }
+
+    /* Arrow area */
+    .arrow-area {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 140px;
+      padding-top: 20px;
+    }
+
+    .arrow-area .interaction-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #7c3aed;
+      text-align: center;
+      margin-bottom: 8px;
+      background: #ede9fe;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid #c4b5fd;
+    }
+
+    .arrow-svg {
+      width: 110px;
+      height: 60px;
+    }
+
+    .signal-list {
+      font-size: 9px;
+      color: #6b21a8;
+      text-align: center;
+      margin-top: 5px;
+      line-height: 1.6;
+    }
+
+    .lr-label {
+      font-size: 8.5px;
+      color: #4c1d95;
+      margin-top: 6px;
+      background: #ede9fe;
+      border-radius: 6px;
+      padding: 4px 6px;
+      text-align: center;
+      border: 1px dashed #a78bfa;
+    }
+
+    /* Immune Section */
+    .immune-box {
+      width: 215px;
+      background: linear-gradient(180deg, #dbeafe 0%, #bfdbfe 100%);
+      border: 2px solid #3b82f6;
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .immune-box h3 {
+      font-size: 13px;
+      color: #1e40af;
+      margin-bottom: 6px;
+    }
+
+    .immune-cell {
+      background: #2563eb;
+      color: #fff;
+      font-size: 8.5px;
+      font-weight: 600;
+      padding: 5px 9px;
+      border-radius: 20px;
+      margin: 2px;
+      display: inline-block;
+    }
+
+    .immune-cell.treg {
+      background: #059669;
+    }
+
+    .immune-cell.cd8 {
+      background: #dc2626;
+    }
+
+    .immune-cell.cd4 {
+      background: #2563eb;
+    }
+
+    .immune-cell.nk {
+      background: #7c3aed;
+    }
+
+    .immune-cell.bcell {
+      background: #0891b2;
+    }
+
+    .immune-cell.macro {
+      background: #d97706;
+    }
+
+    .immune-label {
+      font-size: 9.5px;
+      color: #1e3a5f;
+      margin-top: 8px;
+      font-style: italic;
+    }
+
+    /* Bottom bar */
+    .bottom-bar {
+      position: absolute;
+      bottom: 10px;
+      left: 20px;
+      right: 20px;
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    .bottom-bar .tag {
+      font-size: 9.5px;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 20px;
+      color: #fff;
+    }
+
+    .tag.scarce {
+      background: #ef4444;
+    }
+
+    .tag.abundant {
+      background: #3b82f6;
+    }
+
+    .tag.challenge {
+      background: #7c3aed;
+    }
+
+    .tag.dataset {
+      background: #059669;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+    <div class="title">Type 1 Diabetes: Immune Cell ↔ β-Cell Interaction</div>
+    <div class="subtitle">~9 million affected globally · 80–90% of β-cells destroyed by clinical diagnosis · HPAP
+      Dataset (565K cells, 24 donors)</div>
+
+    <div class="stats-bar">
+      <div class="stat">📊 HPAP: <em>565K cells</em> / 24 donors</div>
+      <div class="stat">📊 GSE273594: <em>480K cells</em> / 32 donors</div>
+      <div class="stat">⚠️ Only <em>~500 β-cells</em> with state labels</div>
+    </div>
+
+    <div class="main-area">
+      <!-- Pancreas / Beta Cells -->
+      <div class="pancreas-box">
+        <h3>🫁 Pancreatic β-Cells</h3>
+        <div style="font-size:10px; color:#92400e; margin-bottom:4px;">4 Functional States:</div>
+        <div class="beta-grid">
+          <div class="beta-cell healthy">Healthy</div>
+          <div class="beta-cell stressed">Stressed</div>
+          <div class="beta-cell dysfunctional">Dysfunc.</div>
+          <div class="beta-cell apoptotic">Apoptotic</div>
+        </div>
+        <div class="pancreas-label">Scarce in T1D tissue</div>
+        <div class="data-note">
+          <strong>Markers:</strong> INS, GCG, SST<br>
+          <strong>Stress:</strong> DDIT3, CHOP, HSPA5<br>
+          <strong>Features:</strong> Top 2,000 HVGs
+        </div>
+      </div>
+
+      <!-- Interaction Arrows -->
+      <div class="arrow-area">
+        <div class="interaction-label">⚡ Ligand-Receptor<br>Communication</div>
+        <svg class="arrow-svg" viewBox="0 0 100 60">
+          <!-- Right arrow -->
+          <defs>
+            <marker id="arrowR" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+              <path d="M0,0 L8,3 L0,6" fill="#7c3aed" />
+            </marker>
+            <marker id="arrowL" markerWidth="8" markerHeight="6" refX="0" refY="3" orient="auto">
+              <path d="M8,0 L0,3 L8,6" fill="#ef4444" />
+            </marker>
+          </defs>
+          <line x1="5" y1="20" x2="90" y2="20" stroke="#7c3aed" stroke-width="2.5" marker-end="url(#arrowR)" />
+          <line x1="95" y1="40" x2="10" y2="40" stroke="#ef4444" stroke-width="2.5" marker-end="url(#arrowL)" />
+        </svg>
+        <div class="signal-list">
+          <span style="color:#7c3aed;">→ TNF → TNFR1</span><br>
+          <span style="color:#dc2626;">→ IFNG → IFNGR1</span><br>
+          <span style="color:#7c3aed;">→ IL1B → IL1R1</span>
+        </div>
+        <div class="lr-label">
+          <strong>CellChat DB</strong><br>
+          Ligand–Receptor pairs<br>
+          Edge weight = L<sub>expr</sub> × R<sub>expr</sub>
+        </div>
+      </div>
+
+      <!-- Immune Cells -->
+      <div class="immune-box">
+        <h3>🛡️ Immune Cells</h3>
+        <div style="font-size:10px; color:#1e40af; margin-bottom:4px;">6+ Cell Types:</div>
+        <div>
+          <span class="immune-cell treg">Treg</span>
+          <span class="immune-cell cd8">CD8+ T</span>
+          <span class="immune-cell cd4">CD4+ T</span>
+          <span class="immune-cell nk">NK</span>
+          <span class="immune-cell bcell">B Cell</span>
+          <span class="immune-cell macro">Macrophage</span>
+        </div>
+        <div class="immune-label">Abundant — 5,000 sampled/donor</div>
+        <div class="data-note">
+          <strong>Markers:</strong> CD3, CD68, CD19<br>
+          <strong>Cytokines:</strong> TNF, IFNG, IL1B<br>
+          <strong>Annotation:</strong> Marker-gene based
+        </div>
+      </div>
+    </div>
+
+    <div class="bottom-bar">
+      <span class="tag scarce">β-Cells: ~500 labeled</span>
+      <span class="tag abundant">Immune: 5,000/donor</span>
+      <span class="tag challenge">Few-Shot Learning (K=5)</span>
+      <span class="tag dataset">Cross-dataset: HPAP → GSE</span>
+    </div>
+  </div>
+
+</body>
+
+</html>

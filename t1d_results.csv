@@ -1,0 +1,9 @@
+Method,Accuracy,Training_Cells,Data_Efficiency
+"Logistic
+Regression",0.9666666666666667,70,1.0
+"Random
+Forest",0.9,70,1.0
+"Gradient
+Boosting",0.7,70,1.0
+"Few-Shot
+GNN (Ours)",0.8875,20,3.5

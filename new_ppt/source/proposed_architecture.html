@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Proposed Architecture — Few-Shot GNN</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            width: 980px;
+            height: 580px;
+            background: linear-gradient(135deg, #f8fafc 0%, #f0f4f8 100%);
+            border-radius: 16px;
+            border: 2px solid #94a3b8;
+            padding: 14px 18px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .title {
+            text-align: center;
+            font-size: 17px;
+            font-weight: 700;
+            color: #1e293b;
+        }
+
+        .subtitle {
+            text-align: center;
+            font-size: 10px;
+            color: #64748b;
+            margin-bottom: 10px;
+        }
+
+        .arch-row {
+            display: flex;
+            gap: 5px;
+            align-items: stretch;
+            height: 475px;
+        }
+
+        /* --- Modules --- */
+        .module {
+            border-radius: 12px;
+            padding: 7px 6px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            border: 2px solid;
+            position: relative;
+        }
+
+        .module-label {
+            position: absolute;
+            top: -9px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #fff;
+            font-size: 8px;
+            font-weight: 700;
+            padding: 1px 7px;
+            border-radius: 8px;
+            border: 2px solid;
+            white-space: nowrap;
+        }
+
+        .module h4 {
+            font-size: 10.5px;
+            text-align: center;
+            margin-top: 7px;
+            margin-bottom: 4px;
+            font-weight: 700;
+        }
+
+        .module-body {
+            font-size: 8px;
+            color: #334155;
+            line-height: 1.4;
+            width: 100%;
+        }
+
+        .module-body li {
+            list-style: none;
+            padding-left: 10px;
+            position: relative;
+            margin-bottom: 1px;
+        }
+
+        .module-body li::before {
+            content: '▸';
+            position: absolute;
+            left: 0;
+            font-weight: bold;
+        }
+
+        .inner-box {
+            background: #fff;
+            border: 1.5px solid;
+            border-radius: 6px;
+            padding: 4px 5px;
+            margin: 3px 0;
+            width: 100%;
+            font-size: 8px;
+            text-align: center;
+        }
+
+        .formula {
+            font-family: 'Cambria Math', 'Times New Roman', serif;
+            font-size: 9.5px;
+            color: #1e293b;
+            font-style: italic;
+            text-align: center;
+            margin: 3px 0;
+        }
+
+        /* Arrow */
+        .arrow-col {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 14px;
+            flex-shrink: 0;
+        }
+
+        .arrow-col svg {
+            width: 12px;
+            height: 22px;
+        }
+
+        /* --- Colors per module --- */
+        .mod-input {
+            background: linear-gradient(180deg, #fef3c7, #fde68a);
+            border-color: #f59e0b;
+            width: 115px;
+        }
+
+        .mod-input .module-label {
+            border-color: #f59e0b;
+            color: #92400e;
+        }
+
+        .mod-input h4 {
+            color: #92400e;
+        }
+
+        .mod-input li::before {
+            color: #f59e0b;
+        }
+
+        .mod-input .inner-box {
+            border-color: #f59e0b;
+            color: #92400e;
+        }
+
+        .mod-graph {
+            background: linear-gradient(180deg, #dbeafe, #bfdbfe);
+            border-color: #3b82f6;
+            width: 140px;
+        }
+
+        .mod-graph .module-label {
+            border-color: #3b82f6;
+            color: #1e40af;
+        }
+
+        .mod-graph h4 {
+            color: #1e40af;
+        }
+
+        .mod-graph li::before {
+            color: #3b82f6;
+        }
+
+        .mod-graph .inner-box {
+            border-color: #3b82f6;
+            color: #1e40af;
+        }
+
+        .mod-gnn {
+            background: linear-gradient(180deg, #ede9fe, #ddd6fe);
+            border-color: #7c3aed;
+            width: 175px;
+        }
+
+        .mod-gnn .module-label {
+            border-color: #7c3aed;
+            color: #5b21b6;
+        }
+
+        .mod-gnn h4 {
+            color: #5b21b6;
+        }
+
+        .mod-gnn li::before {
+            color: #7c3aed;
+        }
+
+        .mod-gnn .inner-box {
+            border-color: #7c3aed;
+            color: #5b21b6;
+        }
+
+        .mod-proto {
+            background: linear-gradient(180deg, #d1fae5, #a7f3d0);
+            border-color: #10b981;
+            width: 170px;
+        }
+
+        .mod-proto .module-label {
+            border-color: #10b981;
+            color: #065f46;
+        }
+
+        .mod-proto h4 {
+            color: #065f46;
+        }
+
+        .mod-proto li::before {
+            color: #10b981;
+        }
+
+        .mod-proto .inner-box {
+            border-color: #10b981;
+            color: #065f46;
+        }
+
+        .mod-output {
+            background: linear-gradient(180deg, #fce7f3, #fbcfe8);
+            border-color: #ec4899;
+            width: 135px;
+        }
+
+        .mod-output .module-label {
+            border-color: #ec4899;
+            color: #9d174d;
+        }
+
+        .mod-output h4 {
+            color: #9d174d;
+        }
+
+        .mod-output li::before {
+            color: #ec4899;
+        }
+
+        .mod-output .inner-box {
+            border-color: #ec4899;
+            color: #9d174d;
+        }
+
+        /* Cell icons */
+        .cell-row {
+            display: flex;
+            gap: 2px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 3px 0;
+        }
+
+        .cell-dot {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 6.5px;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .dot-immune {
+            background: #3b82f6;
+        }
+
+        .dot-beta {
+            background: #f59e0b;
+        }
+
+        /* Graph visual */
+        .graph-visual {
+            width: 100%;
+            height: 85px;
+            position: relative;
+            margin: 3px 0;
+        }
+
+        .graph-visual svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Attention block */
+        .attn-block {
+            background: rgba(255, 255, 255, 0.7);
+            border: 1.5px dashed #7c3aed;
+            border-radius: 8px;
+            padding: 4px;
+            margin: 3px 0;
+            width: 100%;
+        }
+
+        .attn-block h5 {
+            font-size: 8.5px;
+            color: #5b21b6;
+            text-align: center;
+            margin-bottom: 2px;
+        }
+
+        /* Legend */
+        .legend {
+            position: absolute;
+            bottom: 6px;
+            left: 18px;
+            right: 18px;
+            display: flex;
+            justify-content: center;
+            gap: 14px;
+            font-size: 8.5px;
+            color: #475569;
+        }
+
+        .legend span {
+            display: flex;
+            align-items: center;
+            gap: 3px;
+        }
+
+        .legend .dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <div class="title">Proposed Architecture: Few-Shot Graph Neural Network</div>
+        <div class="subtitle">HPAP/GSE Data → CellChat Graph → 3-Layer GAT (4-head) → Prototypical Network → β-Cell
+            State Prediction</div>
+
+        <div class="arch-row">
+
+            <!-- Module 1: Input Data -->
+            <div class="module mod-input">
+                <div class="module-label">INPUT</div>
+                <h4>🧬 scRNA-seq<br>Data</h4>
+                <div class="module-body">
+                    <ul>
+                        <li>HPAP: 565K cells</li>
+                        <li>GSE: 480K cells</li>
+                        <li>2,000 HVGs/cell</li>
+                    </ul>
+                </div>
+                <div class="cell-row">
+                    <div class="cell-dot dot-immune" title="Immune">I</div>
+                    <div class="cell-dot dot-immune" title="Immune">I</div>
+                    <div class="cell-dot dot-immune" title="Immune">I</div>
+                    <div class="cell-dot dot-beta" title="Beta">β</div>
+                    <div class="cell-dot dot-beta" title="Beta">β</div>
+                </div>
+                <div class="inner-box">
+                    <strong>Preprocessing:</strong><br>
+                    QC → Log-normalize<br>
+                    → Harmony batch corr.
+                </div>
+                <div class="inner-box">
+                    <strong>Annotation:</strong><br>
+                    CD3, CD68, INS, GCG<br>
+                    Smart sampling:<br>
+                    5K immune + 500 β/donor
+                </div>
+                <div class="inner-box">
+                    4 Classes:<br>
+                    <span style="color:#10b981;">●</span> Healthy
+                    <span style="color:#f59e0b;">●</span> Stressed<br>
+                    <span style="color:#f97316;">●</span> Dysfunc.
+                    <span style="color:#ef4444;">●</span> Apoptotic
+                </div>
+            </div>
+
+            <div class="arrow-col"><svg viewBox="0 0 14 24">
+                    <polygon points="0,4 10,12 0,20" fill="#94a3b8" />
+                </svg></div>
+
+            <!-- Module 2: Graph Construction -->
+            <div class="module mod-graph">
+                <div class="module-label">GRAPH</div>
+                <h4>🕸️ CellChat<br>Bipartite Graph</h4>
+
+                <div class="graph-visual">
+                    <svg viewBox="0 0 130 85">
+                        <!-- Immune nodes (left) -->
+                        <circle cx="20" cy="12" r="7" fill="#3b82f6" opacity="0.8" />
+                        <circle cx="20" cy="30" r="7" fill="#3b82f6" opacity="0.8" />
+                        <circle cx="20" cy="48" r="7" fill="#3b82f6" opacity="0.8" />
+                        <circle cx="20" cy="66" r="7" fill="#3b82f6" opacity="0.7" />
+                        <!-- Beta nodes (right) -->
+                        <circle cx="110" cy="20" r="8" fill="#10b981" stroke="#065f46" stroke-width="1" />
+                        <circle cx="110" cy="45" r="8" fill="#f59e0b" stroke="#92400e" stroke-width="1" />
+                        <circle cx="110" cy="70" r="8" fill="#ef4444" stroke="#991b1b" stroke-width="1" />
+                        <!-- Edges (L-R pairs) -->
+                        <line x1="27" y1="12" x2="102" y2="20" stroke="#7c3aed" stroke-width="2.5" opacity="0.6" />
+                        <line x1="27" y1="12" x2="102" y2="45" stroke="#7c3aed" stroke-width="1" opacity="0.3" />
+                        <line x1="27" y1="30" x2="102" y2="20" stroke="#7c3aed" stroke-width="1.5" opacity="0.4" />
+                        <line x1="27" y1="30" x2="102" y2="45" stroke="#7c3aed" stroke-width="2" opacity="0.5" />
+                        <line x1="27" y1="48" x2="102" y2="45" stroke="#7c3aed" stroke-width="2.5" opacity="0.6" />
+                        <line x1="27" y1="48" x2="102" y2="70" stroke="#7c3aed" stroke-width="3" opacity="0.7" />
+                        <line x1="27" y1="66" x2="102" y2="70" stroke="#7c3aed" stroke-width="2" opacity="0.5" />
+                        <!-- Labels -->
+                        <text x="20" y="15" text-anchor="middle" font-size="6" fill="#fff" font-weight="bold">I</text>
+                        <text x="20" y="33" text-anchor="middle" font-size="6" fill="#fff" font-weight="bold">I</text>
+                        <text x="20" y="51" text-anchor="middle" font-size="6" fill="#fff" font-weight="bold">I</text>
+                        <text x="20" y="69" text-anchor="middle" font-size="6" fill="#fff" font-weight="bold">I</text>
+                        <text x="110" y="23" text-anchor="middle" font-size="6" fill="#fff" font-weight="bold">β</text>
+                        <text x="110" y="48" text-anchor="middle" font-size="6" fill="#fff" font-weight="bold">β</text>
+                        <text x="110" y="73" text-anchor="middle" font-size="6" fill="#fff" font-weight="bold">β</text>
+                    </svg>
+                </div>
+
+                <div class="inner-box">
+                    <strong>G = (V<sub>I</sub> ∪ V<sub>B</sub>, E)</strong><br>
+                    CellChat L-R pairs
+                </div>
+                <div class="inner-box">
+                    <strong>Edge if:</strong><br>
+                    L<sub>expr</sub> > 1.0 & R<sub>expr</sub> > 1.0
+                </div>
+                <div class="formula" style="font-size:9px;">
+                    w<sub>ij</sub> = L<sub>expr</sub><sup>(i)</sup> × R<sub>expr</sub><sup>(j)</sup>
+                </div>
+                <div class="module-body">
+                    <ul>
+                        <li>TNF → TNFR1</li>
+                        <li>IFNG → IFNGR1</li>
+                        <li>IL1B → IL1R1</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="arrow-col"><svg viewBox="0 0 14 24">
+                    <polygon points="0,4 10,12 0,20" fill="#94a3b8" />
+                </svg></div>
+
+            <!-- Module 3: 3-Layer GAT -->
+            <div class="module mod-gnn">
+                <div class="module-label">3-LAYER GAT</div>
+                <h4>🧠 Graph Attention<br>Network</h4>
+
+                <div class="attn-block">
+                    <h5>Layer 1: Linear(2000 → 128)</h5>
+                    <div style="font-size:7.5px;color:#5b21b6;text-align:center;">
+                        Dimensionality reduction
+                    </div>
+                </div>
+
+                <div class="attn-block">
+                    <h5>Layer 2: 4-Head Attention</h5>
+                    <div class="formula" style="font-size:8.5px;">
+                        α<sub>ij</sub> = softmax(LeakyReLU(a<sup>T</sup>[Wh<sub>i</sub> ‖ Wh<sub>j</sub>]))
+                    </div>
+                    <div class="formula" style="font-size:8.5px;">
+                        h'<sub>j</sub> = Σ<sub>i∈𝒩(j)</sub> α<sub>ij</sub> · h<sub>i</sub>
+                    </div>
+                    <div style="font-size:7.5px;color:#5b21b6;text-align:center;">
+                        4 heads × 32-dim = 128-dim output
+                    </div>
+                </div>
+
+                <div class="attn-block">
+                    <h5>Layer 3: Linear(128 → 4)</h5>
+                    <div style="font-size:7.5px;color:#5b21b6;text-align:center;">
+                        Class-space projection
+                    </div>
+                </div>
+
+                <div class="module-body" style="margin-top:2px;">
+                    <ul>
+                        <li>Dropout 0.3, LeakyReLU</li>
+                        <li>L2 decay: 10<sup>-5</sup></li>
+                        <li>Attention → interpretable</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="arrow-col"><svg viewBox="0 0 14 24">
+                    <polygon points="0,4 10,12 0,20" fill="#94a3b8" />
+                </svg></div>
+
+            <!-- Module 4: Prototypical Network -->
+            <div class="module mod-proto">
+                <div class="module-label">FEW-SHOT</div>
+                <h4>🎯 Prototypical<br>Network</h4>
+
+                <div class="attn-block" style="border-color:#10b981;">
+                    <h5 style="color:#065f46;">Episodic Training (1000 ep.)</h5>
+                    <div style="font-size:7.5px;color:#065f46;text-align:center;">
+                        Per episode: K=5 support/class
+                    </div>
+                    <div class="cell-row" style="margin-top:2px;">
+                        <div class="cell-dot" style="background:#10b981;width:16px;height:16px;font-size:5.5px;">H</div>
+                        <div class="cell-dot" style="background:#10b981;width:16px;height:16px;font-size:5.5px;">H</div>
+                        <div class="cell-dot" style="background:#f59e0b;width:16px;height:16px;font-size:5.5px;">S</div>
+                        <div class="cell-dot" style="background:#f59e0b;width:16px;height:16px;font-size:5.5px;">S</div>
+                        <div class="cell-dot" style="background:#f97316;width:16px;height:16px;font-size:5.5px;">D</div>
+                        <div class="cell-dot" style="background:#ef4444;width:16px;height:16px;font-size:5.5px;">A</div>
+                    </div>
+                    <div style="font-size:7.5px;color:#065f46;text-align:center;margin-top:2px;">
+                        + 50 query cells/episode
+                    </div>
+                </div>
+
+                <div class="inner-box">
+                    <strong>Prototype:</strong><br>
+                    <span class="formula" style="font-size:9px;">c<sub>k</sub> =
+                        mean(f<sub>ϕ</sub>(S<sub>k</sub>))</span>
+                </div>
+
+                <div class="inner-box">
+                    <strong>Classification:</strong><br>
+                    <span class="formula" style="font-size:9px;">
+                        p(y=k|x) ∝ exp(−d(f<sub>ϕ</sub>(x), c<sub>k</sub>))
+                    </span>
+                </div>
+
+                <div class="inner-box">
+                    <strong>Loss:</strong><br>
+                    <span class="formula" style="font-size:8.5px;">
+                        ℒ = CE(ŷ, y) + λ · d<sub>loss</sub>
+                    </span>
+                </div>
+
+                <div class="module-body" style="margin-top:2px;">
+                    <ul>
+                        <li>Adam (lr=0.001)</li>
+                        <li>Euclidean distance</li>
+                        <li>5-fold CV by donor</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="arrow-col"><svg viewBox="0 0 14 24">
+                    <polygon points="0,4 10,12 0,20" fill="#94a3b8" />
+                </svg></div>
+
+            <!-- Module 5: Output -->
+            <div class="module mod-output">
+                <div class="module-label">OUTPUT</div>
+                <h4>📊 Prediction<br>& Interpretation</h4>
+
+                <div class="inner-box" style="font-size:9px;">
+                    <strong>Predicted</strong><br>
+                    β-Cell State
+                </div>
+
+                <div style="margin:4px 0;text-align:center;">
+                    <div style="display:flex;flex-direction:column;gap:2px;align-items:center;">
+                        <span
+                            style="background:#10b981;color:#fff;font-size:7.5px;padding:2px 7px;border-radius:10px;width:88px;">✓
+                            Healthy</span>
+                        <span
+                            style="background:#f59e0b;color:#fff;font-size:7.5px;padding:2px 7px;border-radius:10px;width:88px;">✓
+                            Stressed</span>
+                        <span
+                            style="background:#f97316;color:#fff;font-size:7.5px;padding:2px 7px;border-radius:10px;width:88px;">✓
+                            Dysfunctional</span>
+                        <span
+                            style="background:#ef4444;color:#fff;font-size:7.5px;padding:2px 7px;border-radius:10px;width:88px;">✓
+                            Apoptotic</span>
+                    </div>
+                </div>
+
+                <div class="inner-box" style="border-color:#ec4899;">
+                    <strong>SHAP</strong><br>
+                    Gene importance<br>
+                    per prediction
+                </div>
+
+                <div class="inner-box" style="border-color:#ec4899;">
+                    <strong>Attention</strong><br>
+                    Which immune cells<br>
+                    drive β-cell fate
+                </div>
+
+                <div class="module-body" style="margin-top:2px;">
+                    <ul>
+                        <li>Target: 75–80% acc.</li>
+                        <li>Cross-dataset test</li>
+                        <li>Biological validation</li>
+                    </ul>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="legend">
+            <span>
+                <div class="dot" style="background:#3b82f6;"></div> Immune Cell
+            </span>
+            <span>
+                <div class="dot" style="background:#f59e0b;"></div> β-Cell
+            </span>
+            <span>
+                <div class="dot" style="background:#7c3aed;"></div> GAT Attention
+            </span>
+            <span>📐 HPAP Data → CellChat Graph → 3-Layer GAT → Prototypical Net → Prediction + SHAP</span>
+        </div>
+    </div>
+
+</body>
+
+</html>
