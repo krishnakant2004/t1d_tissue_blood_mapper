@@ -1,0 +1,122 @@
+# Configuration for T1D Tissue-Blood Mapper
+
+# Data paths
+data:
+  pbmc_path: "data/pbmc_anndata.h5ad"
+  pln_path: "data/pln_anndata.h5ad"
+  mln_path: "data/mln_anndata.h5ad"  # optional
+  spleen_path: "data/spleen_anndata.h5ad"  # optional
+  output_dir: "results/"
+  
+# Quality control
+qc:
+  min_genes: 200
+  min_cells: 3
+  max_mt_percent: 20
+  min_counts: 500
+  target_sum: 10000  # for normalization
+
+# scArches parameters
+scarches:
+  n_latent: 30
+  n_hidden: 128
+  n_layers: 2
+  dropout_rate: 0.1
+  dispersion: "gene"
+  gene_likelihood: "nb"
+  max_epochs_ref: 400
+  max_epochs_query: 200
+  batch_size: 128
+  early_stopping: true
+  early_stopping_patience: 45
+  lr: 0.001
+  
+# Feature engineering
+features:
+  # Gene modules from Golden et al. 2025 Nature Commun
+  gene_modules:
+    Module_14:  # Naive T cell, down in T1D
+      - "TXK"
+      - "IKZF1"
+      - "CD8A"
+      - "LEF1"
+      - "TCF7"
+      - "SELL"
+      - "CCR7"
+    Module_6:  # Effector/activation, up in T1D
+      - "CCL5"
+      - "STAT4"
+      - "NKG7"
+      - "GZMA"
+      - "GZMB"
+      - "PRF1"
+      - "IFNG"
+    Module_5:  # Activation markers
+      - "IL7R"
+      - "CD247"
+      - "FYB1"
+      - "LCK"
+      - "CD3D"
+      - "CD3E"
+    Treg_stability:  # Treg markers
+      - "FOXP3"
+      - "IL2RA"
+      - "IKZF4"
+      - "CTLA4"
+      - "TIGIT"
+    CD8_effector:
+      - "GZMB"
+      - "PRF1"
+      - "GNLY"
+      - "NKG7"
+      - "CD69"
+      
+  # Cell types to model
+  cell_types:
+    - "CD8 T"
+    - "CD4 T"
+    - "Treg"
+    - "Naive T"
+    - "Memory T"
+    - "NK"
+    - "B"
+    - "Monocyte"
+    
+  # Activation markers
+  activation_markers:
+    - "CD69"
+    - "CD25"
+    - "HLA-DR"
+    - "Ki67"
+    
+# Elastic Net parameters
+elastic_net:
+  l1_ratio: [0.1, 0.3, 0.5, 0.7, 0.9]  # test range
+  alphas: 100  # number of alphas to test
+  cv_folds: "loocv"  # or integer for k-fold
+  max_iter: 10000
+  n_jobs: -1
+  
+# Target definition
+targets:
+  # How to compute tissue dysregulation scores
+  type: "composite"  # "composite", "frequency", "gene_expression"
+  
+  # For composite scores
+  composite_weights:
+    frequency: 0.3
+    activation: 0.4
+    gene_modules: 0.3
+    
+# Validation
+validation:
+  test_size: 0.2
+  n_bootstrap: 1000
+  stratify_by: "disease_status"  # column name in metadata
+  
+# Visualization
+plotting:
+  figsize: [10, 8]
+  dpi: 300
+  format: "pdf"
+  style: "seaborn-v0_8-darkgrid"
